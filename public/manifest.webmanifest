@@ -1,0 +1,12 @@
+{
+  "name": "Atlas GIS",
+  "short_name": "Atlas",
+  "description": "Ambiente GIS local para edição de dados geográficos.",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#101713",
+  "theme_color": "#101713",
+  "icons": []
+}
