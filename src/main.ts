@@ -8,6 +8,7 @@ import OSM from 'ol/source/OSM.js';
 import VectorSource from 'ol/source/Vector.js';
 import GeoJSON from 'ol/format/GeoJSON.js';
 import Draw from 'ol/interaction/Draw.js';
+import Circle from 'ol/geom/Circle.js';
 import Modify from 'ol/interaction/Modify.js';
 import Select from 'ol/interaction/Select.js';
 import Snap from 'ol/interaction/Snap.js';
@@ -233,7 +234,7 @@ function activateTool(tool: string): void {
       const feature = event.feature as Feature<Geometry>;
       if (tool === 'Circle' && feature.getGeometry()?.getType() === 'Circle') {
         const circle = feature.getGeometry();
-        if (circle && 'getCenter' in circle && 'getRadius' in circle) feature.setGeometry(fromCircle(circle as import('ol/geom/Circle.js').default, 64));
+        if (circle instanceof Circle) feature.setGeometry(fromCircle(circle, 64));
       }
       feature.set('name', `${tool === 'Point' ? 'Ponto' : tool === 'LineString' ? 'Linha' : tool === 'Polygon' ? 'Área' : 'Círculo'} ${layer.source.getFeatures().length}`);
       renderLayers(); renderTable(); scheduleAutosave();
