@@ -63,7 +63,9 @@ export function exportKML(source: VectorSource<Feature<Geometry>>): string {
   return kml.writeFeatures(source.getFeatures(), writeOptions);
 }
 export function exportGPX(source: VectorSource<Feature<Geometry>>): string {
-  return gpx.writeFeatures(source.getFeatures(), writeOptions);
+  const supported = source.getFeatures().filter((feature) => ['Point', 'LineString'].includes(feature.getGeometry()?.getType() ?? ''));
+  if (!supported.length) throw new Error('GPX exporta pontos e linhas. Não há feições compatíveis nesta camada.');
+  return gpx.writeFeatures(supported, writeOptions);
 }
 export function exportCsv(source: VectorSource<Feature<Geometry>>): string {
   const features = source.getFeatures();
