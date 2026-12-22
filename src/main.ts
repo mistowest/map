@@ -251,7 +251,7 @@ function download(filename: string, content: string, mime: string): void {
 function exportActive(format: string): void {
   const layer = activeLayer();
   const filename = layer.name.toLowerCase().replace(/[^a-z0-9-_]+/g, '-');
-  if (format === 'atlas') download('projeto.atlas', JSON.stringify(serializeProject(layers, $('projectName').value), null, 2), 'application/json');
+  if (format === 'atlas') download('projeto.atlas', JSON.stringify(serializeProject(layers, ($('projectName') as HTMLInputElement).value), null, 2), 'application/json');
   else if (format === 'geojson') download(filename + '.geojson', exportGeoJSON(layer.source), 'application/geo+json');
   else if (format === 'kml') download(filename + '.kml', exportKML(layer.source), 'application/vnd.google-earth.kml+xml');
   else if (format === 'gpx') download(filename + '.gpx', exportGPX(layer.source), 'application/gpx+xml');
@@ -272,7 +272,7 @@ $('fileInput').onchange = async () => {
         const restored = deserializeProject(project);
         for (const old of [...layers]) removeLayer(old.id);
         restored.forEach(attachLayer);
-        $('projectName').value = project.name;
+        ($('projectName') as HTMLInputElement).value = project.name;
         showToast('Projeto Atlas carregado.');
       } else {
         const layer = activeLayer();
@@ -306,7 +306,7 @@ $('layerForm').onsubmit = (event) => {
 };
 $('save').onclick = async () => {
   try {
-    const project = serializeProject(layers, $('projectName').value);
+    const project = serializeProject(layers, ($('projectName') as HTMLInputElement).value);
     await saveProject(project);
     download('atlas-project.atlas', JSON.stringify(project, null, 2), 'application/json');
     showToast('Projeto salvo no navegador e exportado.');
@@ -352,7 +352,7 @@ async function initialize(): Promise<void> {
   try {
     const saved = await loadProject();
     if (saved) {
-      $('projectName').value = saved.name;
+      ($('projectName') as HTMLInputElement).value = saved.name;
       deserializeProject(saved).forEach(attachLayer);
       showToast('Projeto local recuperado.');
     }
