@@ -6,7 +6,7 @@ import type { AtlasLayer, AtlasProject, SerializedLayer } from './types';
 import { exportGeoJSON } from '../io/formats';
 
 const reader = new GeoJSON();
-export function createLayer(name: string, color = '#8fbd8d', id = crypto.randomUUID()): AtlasLayer {
+export function createLayer(name: string, color = '#8fbd8d', id: string = crypto.randomUUID()): AtlasLayer {
   return { id, name, color, visible: true, source: new VectorSource<Feature<Geometry>>() };
 }
 export function serializeProject(layers: AtlasLayer[], name = 'Meu projeto'): AtlasProject {
