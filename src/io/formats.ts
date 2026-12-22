@@ -3,6 +3,7 @@ import KML from 'ol/format/KML.js';
 import GPX from 'ol/format/GPX.js';
 import type Feature from 'ol/Feature.js';
 import type Geometry from 'ol/geom/Geometry.js';
+import type SimpleGeometry from 'ol/geom/SimpleGeometry.js';
 import type VectorSource from 'ol/source/Vector.js';
 
 const geojson = new GeoJSON();
@@ -74,7 +75,7 @@ export function exportCsv(source: VectorSource<Feature<Geometry>>): string {
   const header = ['geometry', 'coordinates', ...keys];
   const rows = features.map((feature) => {
     const geometry = feature.getGeometry();
-    const coordinates = geometry ? JSON.stringify(geometry.clone().transform('EPSG:3857', 'EPSG:4326').getCoordinates()) : '';
+    const coordinates = geometry ? JSON.stringify((geometry.clone().transform('EPSG:3857', 'EPSG:4326') as SimpleGeometry).getCoordinates()) : '';
     return [geometry?.getType() ?? '', coordinates, ...keys.map((key) => feature.get(key))].map(quote).join(',');
   });
   return [header.map(quote).join(','), ...rows].join('\r\n');
