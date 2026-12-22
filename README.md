@@ -1,68 +1,79 @@
-# Atlas — Web GIS
+# Atlas — Geographic Workbench
 
-Atlas is a lightweight, client-side geographic information system (GIS) designed to run as a static website on GitHub Pages.
+Atlas is a browser-based GIS workbench for creating, editing, organizing and exchanging geospatial data. It is designed for static hosting (GitHub Pages) and local-first projects: project data is processed in the browser and persisted in IndexedDB.
 
-## Features
+## Current implementation
 
-- Interactive map powered by Leaflet.
-- OpenStreetMap, Carto Light, Carto Dark and Esri World Imagery basemaps.
-- Place and address search using the public Nominatim service.
-- Browser geolocation (requires HTTPS and user permission).
-- Add point features by clicking the map.
-- Measure multi-segment distances.
-- Import and export GeoJSON (Feature, FeatureCollection and supported geometries).
-- Inspect feature properties in map popups.
-- Responsive interface for desktop and mobile.
-- No application backend, account, API key or build step.
+- OpenLayers map engine with OpenStreetMap and a blank offline canvas.
+- Layer management with visibility, color and active-layer selection.
+- Draw points, lines, polygons and circles (circles are normalized to polygons for interoperable export).
+- Select features, edit attributes and modify vertices with snapping.
+- Attribute table and feature inspector.
+- Import GeoJSON, CSV (latitude/longitude columns), KML and GPX.
+- Export GeoJSON, KML, GPX and CSV.
+- Save and restore the current project in IndexedDB.
+- Portable `.atlas` project export/import.
+- Service Worker application-shell caching for repeat visits without a connection.
+- Responsive dark interface.
 
-## Deploy to GitHub Pages
+## Local development
 
-The repository includes a GitHub Actions workflow at `.github/workflows/pages.yml`.
-
-1. Open **Settings → Pages** in the repository.
-2. Set **Build and deployment → Source** to **GitHub Actions**.
-3. Push to the `main` branch. The workflow publishes the static site.
-4. After the first successful deployment, open the Pages settings to find the published URL.
-
-### Custom domain
-
-1. Add the domain in **Settings → Pages → Custom domain**.
-2. Configure the DNS records at your domain provider as described by GitHub:
-   - For an apex domain, use the GitHub Pages A/AAAA records.
-   - For a subdomain, create a CNAME pointing to `mistowest.github.io`.
-3. Wait for DNS verification, then enable **Enforce HTTPS**.
-
-Do not commit a `CNAME` file until the final domain has been chosen.
-
-## Run locally
-
-No package manager is required. Serve the repository root with any static HTTP server, for example:
+Requires Node.js 22 or newer.
 
 ```bash
-python3 -m http.server 8080
+npm install
+npm run dev
 ```
 
-Then open http://localhost:8080.
+Run validation and production build:
 
-## Data and privacy
+```bash
+npm test
+npm run build
+npm run preview
+```
 
-- GeoJSON files are parsed in the browser and are not uploaded by Atlas.
-- Imported features and newly created points exist only in the current page session. Export them before closing or reloading the page.
-- Basemap tiles are requested from the selected tile provider.
-- Address search sends the entered query to OpenStreetMap's Nominatim service. Its public endpoint has a usage policy and rate limits.
-- Browser geolocation is requested only after the user activates the location tool.
+## GitHub Pages deployment
 
-## Supported formats
+The Pages workflow builds the Vite application and deploys the `dist/` directory. In repository **Settings → Pages**, select **GitHub Actions** as the deployment source. Pushes to `main` trigger deployment.
 
-Atlas currently imports and exports GeoJSON. Convert Shapefile, GeoPackage, KML or other GIS formats to GeoJSON before importing them.
+The Vite base path is relative, so the application supports both the default project URL and a custom domain.
 
-## Technologies
+## Offline behavior
 
-- HTML, CSS and vanilla JavaScript
-- [Leaflet](https://leafletjs.com/)
-- [OpenStreetMap](https://www.openstreetmap.org/)
-- [Nominatim](https://nominatim.org/)
-- Carto basemaps and Esri World Imagery
+- The application shell and versioned static assets are cached by the Service Worker after the first successful visit.
+- Projects and edits are stored locally in IndexedDB.
+- Import, editing, project recovery and export do not require a server.
+- The **Mapa vazio (offline)** basemap provides a neutral editing canvas when there is no connection.
+- OpenStreetMap tiles, address search and geolocation services are external capabilities and are not guaranteed offline.
+- Offline tile-region packages are not implemented yet. Do not assume that previously viewed tiles are available offline.
+
+## Coordinate reference system
+
+The current internal map view uses Web Mercator (EPSG:3857). GeoJSON, CSV latitude/longitude, KML and GPX are read and written using WGS 84 (EPSG:4326). Explicit source-CRS selection and transformation for projected datasets are planned; do not import projected coordinates as if they were longitude/latitude.
+
+## Current format limitations
+
+- CSV import currently expects a header containing latitude/longitude (or x/y) columns and creates point features.
+- CSV export writes geometry type, coordinate arrays and feature attributes.
+- GPX export includes point and line features; polygon geometries are not part of GPX output.
+- Shapefile and GeoPackage are planned, not yet supported.
+- The attribute table currently displays the first 100 rows for responsiveness; export includes all features.
+- Large projects should be tested on the target browser/device. The medium-volume target is 1,000–50,000 features, not a benchmark guarantee.
+
+## Architecture
+
+- TypeScript + Vite
+- OpenLayers for map rendering, vector sources and editing interactions
+- IndexedDB for local project persistence
+- GeoJSON as the normalized interchange representation
+- KML / GPX format readers and writers from OpenLayers
+
+The domain model is kept separate from the map UI so format adapters, analysis tools and storage can evolve without tying project files to the rendering engine.
+
+## Privacy
+
+Imported data and project edits are not uploaded by Atlas. Basemap tiles and any future external geocoding providers receive network requests when used. The Service Worker caches same-origin application assets only; it does not cache third-party tiles.
 
 ## License
 
