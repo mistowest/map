@@ -6,7 +6,6 @@ import TileLayer from 'ol/layer/Tile.js';
 import VectorLayer from 'ol/layer/Vector.js';
 import OSM from 'ol/source/OSM.js';
 import VectorSource from 'ol/source/Vector.js';
-import GeoJSON from 'ol/format/GeoJSON.js';
 import Draw from 'ol/interaction/Draw.js';
 import Circle from 'ol/geom/Circle.js';
 import Modify from 'ol/interaction/Modify.js';
@@ -104,7 +103,7 @@ const map = new Map({
   controls: []
 });
 
-const selectInteraction = new Select({ condition: click, style: (feature) => new Style({
+const selectInteraction = new Select({ condition: click, style: () => new Style({
   stroke: new Stroke({ color: '#f5d27b', width: 3 }),
   fill: new Fill({ color: 'rgba(245,210,123,.18)' }),
   image: new CircleStyle({ radius: 8, fill: new Fill({ color: '#f5d27b' }), stroke: new Stroke({ color: '#17221b', width: 2 }) })
@@ -210,7 +209,7 @@ function showToast(message: string, error = false): void {
 function scheduleAutosave(): void {
   window.clearTimeout(autosaveTimer);
   autosaveTimer = window.setTimeout(async () => {
-    try { await saveProject(serializeProject(layers, $('projectName').value)); $('storageState').textContent = 'Salvo localmente'; }
+    try { await saveProject(serializeProject(layers, ($('projectName') as HTMLInputElement).value)); $('storageState').textContent = 'Salvo localmente'; }
     catch { $('storageState').textContent = 'Falha no armazenamento'; showToast('Não foi possível salvar no armazenamento local.', true); }
   }, 450);
 }
@@ -281,7 +280,7 @@ $('fileInput').onchange = async () => {
         showToast(`${count} feições importadas de ${file.name}.`);
         renderLayers(); renderTable(); scheduleAutosave();
         const extent = layer.source.getExtent();
-        if (extent.every(Number.isFinite)) map.getView().fit(extent, { padding: [70, 70, 70, 70], maxZoom: 16, duration: 300 });
+        if (extent && extent.every(Number.isFinite)) map.getView().fit(extent, { padding: [70, 70, 70, 70], maxZoom: 16, duration: 300 });
       }
     } catch (error) { showToast(error instanceof Error ? error.message : 'Falha ao importar arquivo.', true); }
   }
@@ -316,10 +315,10 @@ $('save').onclick = async () => {
 $('zoomIn').onclick = () => map.getView().animate({ zoom: (map.getView().getZoom() ?? 4) + 1, duration: 180 });
 $('zoomOut').onclick = () => map.getView().animate({ zoom: (map.getView().getZoom() ?? 4) - 1, duration: 180 });
 $('home').onclick = () => {
-  const extents = layers.filter((layer) => layer.source.getFeatures().length).map((layer) => layer.source.getExtent());
+  const extents = layers.filter((layer) => layer.source.getFeatures().length).map((layer) => layer.source.getExtent()).filter((extent): extent is import('ol/extent.js').Extent => extent !== null);
   if (!extents.length) map.getView().animate({ center: fromLonLat([-51.925, -14.235]), zoom: 4, duration: 300 });
   else {
-    const extent = extents.reduce((acc, value) => [Math.min(acc[0], value[0]), Math.min(acc[1], value[1]), Math.max(acc[2], value[2]), Math.max(acc[3], value[3])]);
+    const extent = extents.reduce((acc, value) => [Math.min(acc[0], value[0]), Math.min(acc[1], value[1]), Math.max(acc[2], value[2]), Math.max(acc[3], value[3])] as import('ol/extent.js').Extent);
     map.getView().fit(extent, { padding: [80, 80, 80, 80], maxZoom: 15, duration: 350 });
   }
 };
