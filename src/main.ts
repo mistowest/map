@@ -32,11 +32,13 @@ root.innerHTML = `
     <div class="top-actions">
       <button class="button subtle" id="newLayer">＋ Camada</button>
       <button class="button subtle" id="import">Importar</button>
-      <button class="button primary" id="save">Salvar projeto</button>
-      <button class="icon-button" id="menuToggle" aria-label="Alternar painel">☷</button>
+      <button class="button primary" id="save">Salvar</button>
+      <button class="button subtle panel-trigger" id="inspectorToggle" aria-controls="rightPanel" aria-expanded="false">Dados</button>
+      <button class="icon-button panel-trigger" id="menuToggle" aria-label="Abrir camadas e ferramentas" aria-controls="leftPanel" aria-expanded="false">☷</button>
       <input id="fileInput" type="file" accept=".geojson,.json,.csv,.kml,.gpx,.atlas" multiple hidden>
     </div>
   </header>
+  <div class="panel-scrim" id="panelScrim"></div>
   <main class="workspace">
     <aside class="left-panel" id="leftPanel">
       <div class="panel-heading"><div><span class="eyebrow">WORKSPACE</span><h2>Camadas</h2></div><button class="icon-button small" id="addLayer" title="Nova camada">＋</button></div>
@@ -341,7 +343,26 @@ $('goCoordinate').onclick = () => {
   map.getView().animate({ center: fromLonLat([parts[1], parts[0]]), zoom: 14, duration: 350 });
 };
 $('coordinateInput').addEventListener('keydown', (event) => { if (event.key === 'Enter') $('goCoordinate').click(); });
-$('menuToggle').onclick = () => $('leftPanel').classList.toggle('open');
+function closeMobilePanels(): void {
+  $('leftPanel').classList.remove('open');
+  $('rightPanel').classList.remove('open');
+  $('panelScrim').classList.remove('open');
+  $('menuToggle').setAttribute('aria-expanded', 'false');
+  $('inspectorToggle').setAttribute('aria-expanded', 'false');
+}
+$('menuToggle').onclick = () => {
+  const opening = !$('leftPanel').classList.contains('open');
+  closeMobilePanels();
+  if (opening) { $('leftPanel').classList.add('open'); $('panelScrim').classList.add('open'); $('menuToggle').setAttribute('aria-expanded', 'true'); }
+};
+$('inspectorToggle').onclick = () => {
+  const opening = !$('rightPanel').classList.contains('open');
+  closeMobilePanels();
+  if (opening) { $('rightPanel').classList.add('open'); $('panelScrim').classList.add('open'); $('inspectorToggle').setAttribute('aria-expanded', 'true'); }
+};
+$('panelScrim').onclick = closeMobilePanels;
+window.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeMobilePanels(); });
+window.matchMedia('(min-width: 781px)').addEventListener('change', (event) => { if (event.matches) closeMobilePanels(); });
 map.on('pointermove', (event) => {
   const coordinate = toLonLat(event.coordinate);
   $('coordinates').textContent = `Lat ${coordinate[1].toFixed(5)} · Lon ${coordinate[0].toFixed(5)}`;
