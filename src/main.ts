@@ -13,7 +13,7 @@ import Select from 'ol/interaction/Select.js';
 import Snap from 'ol/interaction/Snap.js';
 import { click } from 'ol/events/condition.js';
 import { fromLonLat, toLonLat } from 'ol/proj.js';
-import { getArea, getLength } from 'ol/sphere.js';
+import { fromCircle } from 'ol/geom/Polygon.js';
 import { Style, Fill, Stroke, Circle as CircleStyle } from 'ol/style.js';
 import type Feature from 'ol/Feature.js';
 import type Geometry from 'ol/geom/Geometry.js';
@@ -231,6 +231,10 @@ function activateTool(tool: string): void {
     drawInteraction = new Draw({ source: layer.source, type: tool as 'Point' | 'LineString' | 'Polygon' | 'Circle' });
     drawInteraction.on('drawend', (event) => {
       const feature = event.feature as Feature<Geometry>;
+      if (tool === 'Circle' && feature.getGeometry()?.getType() === 'Circle') {
+        const circle = feature.getGeometry();
+        if (circle && 'getCenter' in circle && 'getRadius' in circle) feature.setGeometry(fromCircle(circle as import('ol/geom/Circle.js').default, 64));
+      }
       feature.set('name', `${tool === 'Point' ? 'Ponto' : tool === 'LineString' ? 'Linha' : tool === 'Polygon' ? 'Área' : 'Círculo'} ${layer.source.getFeatures().length}`);
       renderLayers(); renderTable(); scheduleAutosave();
     });
