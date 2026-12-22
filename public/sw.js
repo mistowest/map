@@ -1,6 +1,8 @@
 const CACHE = 'atlas-shell-v1';
+const APP_SHELL = new URL('./', self.registration.scope).href;
+const MANIFEST = new URL('manifest.webmanifest', self.registration.scope).href;
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(['./', './manifest.webmanifest'])));
+  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll([APP_SHELL, MANIFEST])));
   self.skipWaiting();
 });
 self.addEventListener('activate', (event) => {
@@ -13,8 +15,8 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(caches.match(request).then((cached) => cached || fetch(request).then((response) => {
     if (response.ok) {
       const copy = response.clone();
-      caches.open(CACHE).then((cache) => cache.put(request, copy));
+      void caches.open(CACHE).then((cache) => cache.put(request, copy));
     }
     return response;
-  }).catch(() => caches.match('./'))));
+  }).catch(() => caches.match(APP_SHELL))));
 });
